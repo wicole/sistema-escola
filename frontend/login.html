@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Kanban Escolar</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>Acesso ao Kanban</h1>
+        <p>Gerencie seus projetos e tarefas</p>
+        
+        <input type="text" id="user" placeholder="Usuário">
+        <input type="password" id="pass" placeholder="Senha">
+        
+        <button onclick="logar()">Entrar</button>
+        <button class="btn-sair" style="width: 100%; margin-top: 10px; background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0;" onclick="registrar()">Criar Conta</button>
+    </div>
+
+    <script>
+        async function logar() {
+            const user = document.getElementById('user').value;
+            const pass = document.getElementById('pass').value;
+            if (!user || !pass) return alert("Preencha todos os campos!");
+
+            const res = await fetch('http://localhost:3000/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ username: user, senha: pass })
+            });
+            const dados = await res.json();
+            if (res.ok) {
+                localStorage.setItem('usuarioLogado', dados.usuarioId);
+                localStorage.setItem('nomeUsuario', user);
+                window.location.href = 'dashboard.html';
+            } else {
+                alert(dados.erro);
+            }
+        }
+
+        async function registrar() {
+            const user = document.getElementById('user').value;
+            const pass = document.getElementById('pass').value;
+            if (!user || !pass) return alert("Preencha os campos para criar uma conta!");
+
+            const res = await fetch('http://localhost:3000/registrar', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ username: user, senha: pass })
+            });
+            if (res.ok) alert("Usuário criado! Agora faça login.");
+            else alert("Erro ao criar usuário ou usuário já existe.");
+        }
+    </script>
+</body>
+</html>

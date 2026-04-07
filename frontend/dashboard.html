@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Projetos - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container-dashboard">
+        <div class="topo-usuario">
+            <div>
+                <span>Bem-vindo, <strong id="nome-exibicao">...</strong></span>
+            </div>
+            <button onclick="sair()" class="btn-sair">Sair</button>
+        </div>
+
+        <h1 style="text-align: left; margin-bottom: 10px;">Meus Projetos</h1>
+        <p style="color: #64748b; margin-bottom: 30px;">Selecione um projeto para gerenciar suas tarefas.</p>
+        
+        <div class="novo-item" style="margin-left: 0; max-width: 100%;">
+            <input type="text" id="novoProjeto" placeholder="Nome do novo projeto (ex: Faculdade, TCC...)">
+            <button onclick="criarProjeto()">+</button>
+        </div>
+
+        <div id="lista-projetos">
+            </div>
+    </div>
+
+    <script>
+        const usuarioId = localStorage.getItem('usuarioLogado');
+        const nomeUsuario = localStorage.getItem('nomeUsuario');
+
+        if (!usuarioId) {
+            window.location.href = 'login.html';
+        } else {
+            document.getElementById('nome-exibicao').innerText = nomeUsuario;
+        }
+
+        async function carregarProjetos() {
+            const res = await fetch(`http://localhost:3000/projetos?usuarioId=${usuarioId}`);
+            const projetos = await res.json();
+            const lista = document.getElementById('lista-projetos');
+            lista.innerHTML = '';
+
+            if (projetos.length === 0) {
+                lista.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #94a3b8; padding: 40px;">Você ainda não tem projetos. Crie um acima! 🚀</p>';
+            }
+
+            projetos.forEach(p => {
+                const item = document.createElement('div');
+                item.className = 'card-projeto';
+                item.innerHTML = `
+                    <h3 style="margin: 0; font-size: 1.1rem; color: #1e293b;">${p.nome}</h3>
+                    <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 15px;">Projeto de Estudos</p>
+                    <button onclick="abrirProjeto(${p.id}, '${p.nome}')">
+                        Abrir Quadro Kanban ➔
+                    </button>
+                `;
+                lista.appendChild(item);
+            });
+        }
+
+        async function criarProjeto() {
+            const nome = document.getElementById('novoProjeto').value;
+            if (!nome) return alert("Digite um nome para o projeto!");
+            
+            await fetch('http://localhost:3000/projetos', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ nome, usuarioId })
+            });
+            document.getElementById('novoProjeto').value = '';
+            carregarProjetos();
+        }
+
+        function abrirProjeto(id, nome) {
+            localStorage.setItem('projetoAtualId', id);
+            localStorage.setItem('projetoAtualNome', nome);
+            window.location.href = 'index.html';
+        }
+
+        function sair() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        carregarProjetos();
+    </script>
+</body>
+</html>

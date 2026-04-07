@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Tarefas Escolar</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="container-kanban">
+        <div class="topo-usuario">
+            <div class="usuario-info">
+                <button onclick="voltarAoDashboard()" class="btn-voltar">⬅ Meus Projetos</button>
+                <span>Bem-vindo, <strong id="nome-exibicao">...</strong></span>
+            </div>
+            <button onclick="sair()" class="btn-sair">Sair</button>
+        </div>
+
+        <h1>Quadro Kanban Escolar</h1>
+        <h2 id="titulo-projeto-atual" style="text-align: center; color: #64748b;"></h2>
+        
+        <div class="novo-item">
+            <input type="text" id="inputTarefa" placeholder="O que precisa ser feito?">
+            <input type="date" id="inputPrazo"> 
+            <button onclick="salvarTarefa()">+</button>
+        </div>
+
+        <div class="quadro">
+            <div class="coluna" id="coluna-pendente-estilo">
+                <h3>A Fazer</h3>
+                <div id="coluna-pendente" class="lista-kanban"></div>
+            </div>
+            <div class="coluna" id="coluna-fazendo-estilo">
+                <h3>Em Andamento</h3>
+                <div id="coluna-fazendo" class="lista-kanban"></div>
+            </div>
+            <div class="coluna" id="coluna-feito-estilo">
+                <h3>Concluído</h3>
+                <div id="coluna-feito" class="lista-kanban"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
